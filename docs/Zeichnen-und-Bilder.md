@@ -68,6 +68,7 @@ Drei Schriften sind eingebaut: `NORMAL` und `BOLD` für Oberflächen, `CONSOLE` 
 | `png::is_png`, `jpeg::is_jpeg` | Erkennen das Format am Inhalt, nicht am Namen |
 | `png::read_up_to(daten, seite)` | PNG, höchstens so groß je Seite |
 | `jpeg::read_up_to(daten, seite)` | JPEG, gewöhnlich und progressiv, farbig und grau |
+| `jpeg::read_at_least(daten, seite, mindestens)` | Dasselbe für Vorschaubilder, aber viel schneller: entpackt gleich auf die Hälfte, ein Viertel oder ein Achtel, solange die längere Seite `mindestens` Punkte behält. Dazu kommt die wahre Größe. |
 | `cover(&bild, breite, höhe)` | Füllt eine Fläche mit dem Bild und schneidet ab, was übersteht. Durchsichtiges wird weiß. |
 | `icon::read`, `icon::scaled` | Symbole lesen, deren Daten du schon aus einem Programm geholt hast, und auf eine Größe bringen |
 

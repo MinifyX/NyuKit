@@ -47,6 +47,20 @@ pub const GLOBE: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line
     Stroke::Curve([(100, 28), (50, 70), (50, 130), (100, 172)])];
 pub const INFO: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line(&[(100, 92), (100, 136)]), Stroke::Dot((100, 65), 9)];
 pub const WARNING: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line(&[(100, 62), (100, 106)]), Stroke::Dot((100, 134), 9)];
+/// Womit man sich anmeldet: Ziffernfeld, Finger, Gesicht, Sicherheitsschlüssel und Tastatur
+pub const PIN: &[Stroke] = &[Stroke::Dot((50, 50), 13), Stroke::Dot((100, 50), 13), Stroke::Dot((150, 50), 13), Stroke::Dot((50, 100), 13), Stroke::Dot((100, 100), 13),
+    Stroke::Dot((150, 100), 13), Stroke::Dot((50, 150), 13), Stroke::Dot((100, 150), 13), Stroke::Dot((150, 150), 13)];
+pub const FINGER: &[Stroke] = &[Stroke::Arc((100, 100), 60, 287, 120), Stroke::Curve([(160, 93), (162, 112), (160, 130), (155, 146)]), Stroke::Curve([(40, 113), (40, 126), (38, 136), (34, 145)]),
+    Stroke::Curve([(67, 159), (73, 144), (75, 129), (75, 105)]), Stroke::Arc((100, 105), 25, 270, 180), Stroke::Curve([(125, 105), (125, 131), (122, 151), (114, 170)]),
+    Stroke::Curve([(100, 105), (100, 133), (97, 152), (88, 171)])];
+pub const FACE: &[Stroke] = &[Stroke::Line(&[(35, 68), (35, 48)]), Stroke::Arc((48, 48), 13, 270, 90), Stroke::Line(&[(48, 35), (68, 35)]), Stroke::Line(&[(132, 35), (152, 35)]),
+    Stroke::Arc((152, 48), 13, 0, 90), Stroke::Line(&[(165, 48), (165, 68)]), Stroke::Line(&[(165, 132), (165, 152)]), Stroke::Arc((152, 152), 13, 90, 90), Stroke::Line(&[(152, 165), (132, 165)]),
+    Stroke::Line(&[(68, 165), (48, 165)]), Stroke::Arc((48, 152), 13, 180, 90), Stroke::Line(&[(35, 152), (35, 132)]), Stroke::Line(&[(74, 77), (74, 88)]), Stroke::Line(&[(126, 77), (126, 88)]),
+    Stroke::Curve([(73, 123), (89, 137), (111, 137), (127, 123)])];
+pub const KEY: &[Stroke] = &[Stroke::Arc((65, 100), 33, 0, 360), Stroke::Line(&[(98, 100), (170, 100)]), Stroke::Line(&[(140, 100), (140, 128)]), Stroke::Line(&[(168, 100), (168, 120)])];
+pub const KEYBOARD: &[Stroke] = &[Stroke::Line(&[(48, 60), (152, 60)]), Stroke::Arc((152, 80), 20, 0, 90), Stroke::Line(&[(172, 80), (172, 120)]), Stroke::Arc((152, 120), 20, 90, 90),
+    Stroke::Line(&[(152, 140), (48, 140)]), Stroke::Arc((48, 120), 20, 180, 90), Stroke::Line(&[(28, 120), (28, 80)]), Stroke::Arc((48, 80), 20, 270, 90),
+    Stroke::Dot((62, 100), 11), Stroke::Dot((100, 100), 11), Stroke::Dot((138, 100), 11)];
 
 /// Zwei Regler: Einstellungen
 pub const SLIDERS: &[Stroke] = &[Stroke::Line(&[(35, 60), (105, 60)]), Stroke::Arc((125, 60), 20, 0, 360), Stroke::Line(&[(145, 60), (165, 60)]),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //! Das Sperrbild ohne alles, was man anklicken kann: Schleier, Ring, Uhr und Datum. Der Kernel zeichnet es damit, die
 //! Einstellungen ihre Vorschau, so sieht beides immer gleich aus.
-use crate::{passage::Arc, Canvas, Color, Font, GlassRing, Rect, Scale, Surface, TextCache, Veil, BOLD, NORMAL};
+use crate::{mix, passage::Arc, sign::{drawn, Stroke}, theme::TEXT_SIZE, Canvas, Color, Font, GlassRing, Path, Rect, Scale, Surface, TextCache, Veil, BOLD, NORMAL};
 use nt::lock::*;
 
 pub struct Scene<'a> {
@@ -27,6 +27,8 @@ pub struct Crew {
     pub others: i32,
     /// Breite von „Jemand anderes“, 0 = steht nicht da
     pub else_wide: i32,
+    /// So viel Platz braucht, was gleich unter dem Feld steht: PIN oder Kennwort, oder ein Hinweis. Siehe `WAYS`.
+    pub below: i32,
 }
 /// Was zum Anmelden nötig ist. Alles davon liegt immer ganz auf dem Bildschirm, und nichts liegt auf dem anderen. Bild, Name und Feld
 /// zählen ab der Ecke einer gedachten Spalte, siehe `ROW_…`.
@@ -72,6 +74,8 @@ pub struct Places {
 pub const FACE: i32 = 76;
 pub const FIELD: (i32, i32) = (380, 44);
 pub const FIELD_DOWN: [i32; 2] = [98, 178];
+/// Unter dem Feld: so weit darunter, so hoch, und so viel Platz braucht es über der Liste
+pub const WAYS: (i32, i32, i32) = (14, 36, 50);
 /// Zeile in der Liste der anderen
 pub const ROW: i32 = 60;
 /// Drei Punkte zum Neustarten und Ausschalten
@@ -186,15 +190,19 @@ impl Scene<'_> {
         // Mitte in Ecke umgerechnet, das Ganze bleibt auf dem Bildschirm.
         let corner = |(x, y): (i32, i32), (wide, high): (i32, i32), more: i32| ((x - wide / 2).clamp(MARGIN, (width - wide - MARGIN).max(MARGIN)),
             (y - high / 2).clamp(MARGIN, (height - high - more - MARGIN).max(MARGIN)));
-        let (column, down) = ((self.to(150), height / 2), FIELD_DOWN[usize::from(crew.named)]);
+        let down = FIELD_DOWN[usize::from(crew.named)];
+        // Auf einem niedrigen Bildschirm rückt alles höher, damit unter dem, was noch dazukommt, eine Zeile Platz hat.
+        let highest = if crew.below > 0 && crew.others > 0 { height - (down + FIELD.1 + crew.below + 40 + ROW + 44) } else { height };
+        let column = (self.to(150), (height / 2).min(highest.max(MARGIN)));
         // Hier zählt die Mitte des Bilds. Sonst stünde es bei jedem Namen woanders.
         let person = spot(SPOT_PERSON).map(|(x, y)| (corner((x - FACE / 2 + self.person_size().0 / 2, y), self.person_size(), 0).0, corner((x, y), (FACE, FACE), 0).1));
         // Mit Feld für den Namen gehören beide Felder und ihre Überschriften zusammen.
         let (first, high) = if crew.named { (64, down + FIELD.1 - 64) } else { (down, FIELD.1) };
-        let input = spot(SPOT_INPUT).map(|at| corner(at, (FIELD.0, high), SAID)).map(|(x, y)| (x, y - first));
+        let input = spot(SPOT_INPUT).map(|at| corner(at, (FIELD.0, high), SAID + crew.below)).map(|(x, y)| (x, y - first));
         // Gemerkt sind nur Tausendstel. Was untereinander gehört, steht trotzdem genau untereinander.
         let input = input.map(|(x, y)| (person.map(|person| person.0).filter(|left| (left - x).abs() * 500 <= width).unwrap_or(x), y));
-        let below = (input.unwrap_or(column).0, input.unwrap_or(column).1 + down + FIELD.1 + 40);
+        let bottom = input.unwrap_or(column).1 + down + FIELD.1;
+        let below = (input.unwrap_or(column).0, bottom + crew.below + 40);
         let fit = |room: i32| (room / ROW).clamp(0, crew.others.max(0));
         let high_of = |rows: i32| if crew.else_wide > 0 { 36 } else { rows * ROW };
         // Unten ist kein Platz mehr für wenigstens drei: Dann steht die Liste daneben.
@@ -207,7 +215,7 @@ impl Scene<'_> {
             None if beside => {
                 let (rows, right) = (fit(height * 2 / 3), below.0 + FIELD.0 + 40);
                 let left = if right + 320 + MARGIN <= width { right } else { below.0 - 360 };
-                (corner((left + 160, below.1 - 40 - high_of(rows) / 2), (320, high_of(rows)), 0), rows)
+                (corner((left + 160, bottom - high_of(rows) / 2), (320, high_of(rows)), 0), rows)
             }
             None => (below, fit(height - below.1 - 44)),
         };
@@ -227,7 +235,7 @@ impl Scene<'_> {
         // Rutscht die Liste mit der Meldung, stehen die beiden nie aufeinander.
         let said = if fixed.joined { 0 } else { SAID };
         let person = self.person_size();
-        [Rect::sized(fixed.person.0, fixed.person.1, person.0, person.1), Rect::sized(fixed.input.0, fixed.input.1 + first, FIELD.0, down + FIELD.1 - first + said),
+        [Rect::sized(fixed.person.0, fixed.person.1, person.0, person.1), Rect::sized(fixed.input.0, fixed.input.1 + first, FIELD.0, down + FIELD.1 - first + crew.below + said),
             Rect::sized(fixed.list.0, fixed.list.1, list.0, list.1), Rect::sized(fixed.power.0, fixed.power.1, POWER, POWER)]
     }
     /// Wie stark Uhr und Datum gerade zu sehen sind, von 0 bis 255
@@ -294,6 +302,40 @@ impl Scene<'_> {
         canvas.text(cache, &NORMAL, places.date_size, places.date.0, places.date.1, self.date, Self::inks(light).1);
     }
 }
+/// Ein Feld, das nur mit `amount` von 255 deckt
+pub fn pale(canvas: &mut Canvas, area: &Rect, radius: i32, color: Color, amount: u32) {
+    let (area, radius) = (canvas.scale().rect(area), canvas.scale().size(radius));
+    let mut path = Path::default();
+    path.rounded(area, radius, radius);
+    let canvas = &mut canvas.real();
+    let mask = path.fill(&canvas.visible());
+    canvas.rows(&mask.bounds, |y, first, row| {
+        let cover = &mask.row(y)[(first - mask.bounds.left) as usize..];
+        row.iter_mut().zip(cover).for_each(|(pixel, &cover)| *pixel = mix(*pixel, color, u32::from(cover) * amount / 255));
+    });
+}
+/// Breite von „PIN“ oder „Kennwort“ unter dem Feld
+pub fn way_width(name: &str) -> i32 {
+    46 + NORMAL.width(name, TEXT_SIZE)
+}
+/// Einer dieser Knöpfe mit seinem Zeichen. `on`: gewählt, und die Maus oder der Rahmen ist da
+pub fn way(canvas: &mut Canvas, cache: &mut TextCache, area: &Rect, (strokes, name): (&[Stroke], &str), (on, lit): (bool, bool), light: bool, accent: Color) {
+    let radius = area.height() / 2;
+    if on {
+        // Ein Ring darum, mit etwas Abstand
+        canvas.rounded(&area.grown(3), radius + 3, if light { accent } else { 0xe8e6ee });
+        canvas.rounded(&area.grown(1), radius + 1, if light { 0xffffff } else { 0x2a2b48 });
+    }
+    pale(canvas, area, radius, 0xffffff, match (light, lit) {
+        (true, false) => 255,
+        (true, true) => 200,
+        (false, false) => 31,
+        (false, true) => 62,
+    });
+    let ink = Scene::inks(light).0;
+    drawn(canvas, strokes, area.left + 11, area.top + (area.height() - 16) / 2, 16, ink, 18);
+    canvas.text(cache, &NORMAL, TEXT_SIZE, area.left + 33, area.top + (area.height() - NORMAL.line(TEXT_SIZE)) / 2, name, ink);
+}
 /// So unruhig ist ein Bild an dieser Stelle: der mittlere Unterschied zwischen Nachbarn in 256steln einer Stufe
 pub fn detail(image: &Surface, area: &Rect) -> u32 {
     let area = area.meet(&image.bounds());
@@ -355,7 +397,7 @@ mod tests {
                 };
             }
             let others = random(9) as i32;
-            let crew = Crew { name: random(900) as i32, named: round % 5 == 0, others: if round % 5 == 0 { 0 } else { others }, else_wide: if round % 7 == 0 { 120 } else { 0 } };
+            let crew = Crew { name: random(900) as i32, named: round % 5 == 0, others: if round % 5 == 0 { 0 } else { others }, else_wide: if round % 7 == 0 { 120 } else { 0 }, below: [0, WAYS.2, 66][round as usize % 3] };
             let crew = if crew.else_wide > 0 { Crew { others: 0, ..crew } } else { crew };
             for size in [(1920, 1080), (1280, 800), (1024, 768), (3440, 1440)] {
                 let scene = Scene { look: &look, size, scale: Scale::ONE, clock: "20:47", date: "", arc: Arc::REST, part: Stand::all(1024), crew };
@@ -369,6 +411,13 @@ mod tests {
                     assert!(areas[..i].iter().all(|other| other.meet(area).is_empty()), "{size:?}: {areas:?}");
                 }
             }
+        }
+        // Auch auf dem kleinsten Bildschirm ist mit PIN und Kennwort noch jemand anderes zu wählen.
+        for below in [0, WAYS.2, 66] {
+            let scene = Scene { look: &LockLook::FIRST, size: (800, 600), scale: Scale::ONE, clock: "20:47", date: "", arc: Arc::REST, part: Stand::all(1024), crew: Crew { name: 200, others: 3, below, ..Crew::default() } };
+            let fixed = scene.places().fixed;
+            let areas = scene.areas(&fixed);
+            assert!(fixed.rows > 0 && areas.iter().all(|area| area.top >= 0 && area.bottom <= 600) && areas[1].meet(&areas[2]).is_empty(), "{below}: {fixed:?} {areas:?}");
         }
         assert!(moved > 100_000, "Eigene Stellen gelten fast nie: {moved}");
     }
