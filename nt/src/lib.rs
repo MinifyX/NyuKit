@@ -180,7 +180,9 @@ statuses! {
     NO_SUCH_USER = 0xc000_0064, "Konto nicht gefunden";
     LAST_ADMIN = 0xc000_0069, "ein Administrator muss bleiben";
     WRONG_PASSWORD = 0xc000_006a, "falsches Kennwort";
+    ILL_FORMED_PASSWORD = 0xc000_006b, "zu leicht zu raten";
     PASSWORD_RESTRICTION = 0xc000_006c, "dieses Kennwort geht nicht";
+    PWD_TOO_SHORT = 0xc000_025a, "zu kurz";
     ELEVATION_REQUIRED = 0xc000_042c, "braucht Administratorrechte";
     ACCOUNT_LOCKED_OUT = 0xc000_0234, "zu viele Versuche, bitte warten";
     INVALID_ACL = 0xc000_0077, "ungültige Zugriffsliste";
