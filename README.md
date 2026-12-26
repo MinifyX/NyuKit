@@ -2,7 +2,9 @@
 
 Der gemeinsame Unterbau der Apps von [NyuOS](https://nyuos.de/): Fenster, Zeichnen, Bilder, Schriften und Windows-Aufrufe in Rust, ohne Laufzeitbibliothek. Damit gebaute Programme laufen unter Windows und unter NyuOS.
 
-**Hier wird nichts geändert.** Die Dateien kommen automatisch aus NyuOS, jede Änderung hier ginge beim nächsten Mal verloren. Jede App nennt eine feste Marke (`v1`, `v2` …), eine neue Marke bricht also nichts.
+**[Zur Doku im Wiki](https://github.com/MinifyX/NyuKit/wiki):** einbinden, Fenster, Zeichnen, Bilder und Archive, mit Beispielen.
+
+**Am Code wird hier nichts geändert.** Er kommt automatisch aus NyuOS, jede Änderung hier ginge beim nächsten Mal verloren. Nur die Doku in `docs` wird hier gepflegt. Jede App nennt eine feste Marke (`v1`, `v2` …), eine neue Marke bricht also nichts.
 
 | Kiste | Inhalt |
 |---|---|
