@@ -282,7 +282,8 @@ fn orientation(data: &[u8]) -> Option<u16> {
     (0..usize::from(short(start)?)).map(|i| start + 2 + 12 * i).find(|&at| short(at) == Some(0x112)).and_then(|at| short(at + 8))
         .filter(|value| (1..=8).contains(value))
 }
-fn turned(picture: Picture, how: u16) -> Option<Picture> {
+/// Richtet ein Bild nach der Angabe der Kamera auf, 1 bis 8 wie in EXIF.
+pub fn turned(picture: Picture, how: u16) -> Option<Picture> {
     let (width, height) = (picture.width as usize, picture.height as usize);
     if how == 1 {
         return Some(picture);

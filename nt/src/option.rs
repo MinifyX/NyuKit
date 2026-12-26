@@ -53,7 +53,16 @@ pub const BAR_USUAL: i32 = 50;
 pub const BAR_HIGH: i32 = 68;
 /// Was sich meldet, kommt als Karte nach unten rechts statt in die Pille oben in der Mitte.
 pub const BAR_NO_PILL: u32 = 0x200_0000;
-pub const BAR_ALL: u32 = 0x1fff | BAR_DOCK | BAR_PANE | BAR_MOTION | BAR_CALM | BAR_HEIGHT | BAR_NO_PILL;
+/// Wie das Sperrbild zum Schreibtisch wird: 0 durch den Ring, 1 zum Startknopf, 2 überblenden, 3 hochgleiten, 4 nacheinander, 5 sofort.
+/// Mehr gibt es nicht. Beim Sperren läuft dasselbe zurück.
+pub const BAR_UNLOCK: u32 = 0x1c00_0000;
+pub const BAR_UNLOCK_ONE: u32 = 0x400_0000;
+pub const BAR_UNLOCK_NONE: u32 = 5 * BAR_UNLOCK_ONE;
+/// Wie schnell: 0 normal, 1 gemütlich, 2 flott. Beide Bits zusammen gibt es nicht.
+pub const BAR_PACE: u32 = 0x6000_0000;
+pub const BAR_PACE_SLOW: u32 = 0x2000_0000;
+pub const BAR_PACE_FAST: u32 = 0x4000_0000;
+pub const BAR_ALL: u32 = 0x1fff | BAR_DOCK | BAR_PANE | BAR_MOTION | BAR_CALM | BAR_HEIGHT | BAR_NO_PILL | BAR_UNLOCK | BAR_PACE;
 
 /// Höhe in Punkten. `None`, wenn es sie nicht gibt
 pub const fn bar_height(bar: u32) -> Option<i32> {

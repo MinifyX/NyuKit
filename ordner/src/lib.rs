@@ -6,6 +6,7 @@
 extern crate alloc;
 
 pub mod cabinet;
+pub mod clean;
 pub mod deflate;
 pub mod exif;
 pub mod group;
