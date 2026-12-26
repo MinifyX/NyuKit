@@ -8,6 +8,7 @@ Der gemeinsame Unterbau der Apps von [NyuOS](https://nyuos.de/): Fenster, Zeichn
 |---|---|
 | `nt` | Konstanten und Aufbau der Windows-Daten |
 | `grafik` | Zeichnen, Schrift, PNG und JPEG |
+| `bilder` | WebP und TIFF lesen |
 | `ordner` | Namen, Pfade, ZIP und Cabinet |
 | `windows/client`, `windows/gui` | Aufrufe von Windows und Fenster |
 | `windows/base`, `windows/bridge`, `windows/papierkorb` | Kleinteile, die die anderen brauchen |

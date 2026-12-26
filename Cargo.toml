@@ -4,6 +4,7 @@ members = [
     "nt",
     "grafik",
     "ordner",
+    "bilder",
     "windows/base",
     "windows/bridge",
     "windows/client",

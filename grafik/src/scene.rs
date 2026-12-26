@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //! Das Sperrbild ohne alles, was man anklicken kann: Schleier, Ring, Uhr und Datum. Der Kernel zeichnet es damit, die
 //! Einstellungen ihre Vorschau, so sieht beides immer gleich aus.
-use crate::{Canvas, Color, Font, GlassRing, Rect, Scale, Surface, TextCache, Veil, BOLD, NORMAL};
+use crate::{passage::Arc, Canvas, Color, Font, GlassRing, Rect, Scale, Surface, TextCache, Veil, BOLD, NORMAL};
 use nt::lock::*;
 
 pub struct Scene<'a> {
@@ -11,8 +11,8 @@ pub struct Scene<'a> {
     pub scale: Scale,
     pub clock: &'a str,
     pub date: &'a str,
-    /// Drehung des Rings
-    pub turn: i64,
+    /// Wo im Ring gerade die Farbe liegt
+    pub arc: Arc,
     pub part: Stand,
     pub crew: Crew,
 }
@@ -163,7 +163,7 @@ impl Scene<'_> {
         Places {
             clock, clock_size, date_size,
             date,
-            ring: ring.map(|(x, y, radius)| GlassRing { center: (real(x), real(y)), radius: real(radius), turn: self.turn }),
+            ring: ring.map(|(x, y, radius)| GlassRing { center: (real(x), real(y)), radius: real(radius), arc: self.arc }),
             fixed: self.fixed(),
         }
     }
@@ -323,7 +323,7 @@ mod tests {
         for flags in 0..64 {
             let look = LockLook { flags, size: flags % 3, bold: flags & 1, place: [flags * 16 % 1001, flags * 100 % 1001], ..LockLook::FIRST };
             for part in [Stand::all(0), Stand::all(1024)] {
-                let at = |size| Scene { look: &look, size, scale: Scale::ONE, clock: "20:47:05", date: "Mittwoch, 23. Dezember", turn: 0, part, crew: Crew::default() }.places();
+                let at = |size| Scene { look: &look, size, scale: Scale::ONE, clock: "20:47:05", date: "Mittwoch, 23. Dezember", arc: Arc::REST, part, crew: Crew::default() }.places();
                 let (large, small) = (at((1920, 1080)), at((480, 270)));
                 let near = |a: i32, b: i32| (a - 4 * b).abs() <= 36; // Kleine Ziffern sind auf ganze Punkte gerundet.
                 assert!(near(large.clock.left, small.clock.left) && near(large.clock.top, small.clock.top), "{flags} {part:?}: {:?} {:?}", large.clock, small.clock);
@@ -358,7 +358,7 @@ mod tests {
             let crew = Crew { name: random(900) as i32, named: round % 5 == 0, others: if round % 5 == 0 { 0 } else { others }, else_wide: if round % 7 == 0 { 120 } else { 0 } };
             let crew = if crew.else_wide > 0 { Crew { others: 0, ..crew } } else { crew };
             for size in [(1920, 1080), (1280, 800), (1024, 768), (3440, 1440)] {
-                let scene = Scene { look: &look, size, scale: Scale::ONE, clock: "20:47", date: "", turn: 0, part: Stand::all(1024), crew };
+                let scene = Scene { look: &look, size, scale: Scale::ONE, clock: "20:47", date: "", arc: Arc::REST, part: Stand::all(1024), crew };
                 let fixed = scene.places().fixed;
                 let areas = scene.areas(&fixed);
                 moved += u32::from(!fixed.usual);
@@ -377,7 +377,7 @@ mod tests {
     fn small_copy_matches() {
         let look = LockLook { spots: [[300, 700]; SPOTS], ..LockLook::FIRST };
         for percent in [40, 60, 73] {
-            let at = |scale| Scene { look: &look, size: (1920, 1080), scale, clock: "20:47", date: "Mittwoch", turn: 0, part: Stand::all(0), crew: Crew::default() }.places();
+            let at = |scale| Scene { look: &look, size: (1920, 1080), scale, clock: "20:47", date: "Mittwoch", arc: Arc::REST, part: Stand::all(0), crew: Crew::default() }.places();
             let (large, small) = (at(Scale::ONE), at(Scale::small(percent)));
             assert_eq!(large.clock, small.clock);
             assert!((large.ring.unwrap().radius * percent / 100 - small.ring.unwrap().radius).abs() <= 1);

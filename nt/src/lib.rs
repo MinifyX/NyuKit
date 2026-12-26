@@ -9,6 +9,7 @@ pub mod account;
 pub mod notify;
 pub mod option;
 pub mod registry;
+pub mod space;
 pub mod shield;
 pub mod energy;
 pub mod event;

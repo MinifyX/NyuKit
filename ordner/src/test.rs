@@ -694,3 +694,24 @@ fn moves_a_place() {
         assert_eq!(relocate(&mut disk, &mut Until(u32::MAX), &units(from), &units(to), &mut || panic!()).unwrap_err().error, INTO_ITSELF);
     }
 }
+
+#[test]
+fn where_it_lies() {
+    let homes: Vec<(Path, String)> = [(r"C:\", "NyuOS (C:)"), (r"C:\Benutzer\Nutzer", "Nutzer"), (r"C:\Benutzer\Nutzer\Dokumente", "Dokumente"), (r"D:\", "Daten (D:)")]
+        .iter().map(|&(path, name)| (units(path), String::from(name))).collect();
+    let origin = |path: &str| crate::names::origin(&units(path), &homes);
+    assert_eq!(origin(r"C:\Benutzer\Nutzer\Dokumente"), "Dokumente");
+    assert_eq!(origin(r"c:\benutzer\nutzer\dokumente\Büro\Mai"), "Dokumente › Büro › Mai");
+    // Derselbe Anfang ist noch nicht derselbe Ordner.
+    assert_eq!(origin(r"C:\Benutzer\Nutzer\Dokumente alt"), "Nutzer › Dokumente alt");
+    assert_eq!(origin(r"D:\"), "Daten (D:)");
+    assert_eq!(origin(r"D:\Fotos"), "Daten (D:) › Fotos");
+    assert_eq!(origin(r"E:\Fotos"), r"E:\Fotos");
+}
+#[test]
+fn follows_when_moved() {
+    let moved = |path: &str, from: &str, to: &str| text(&crate::names::relocated(&units(path), &units(from), &units(to)));
+    assert_eq!(moved(r"C:\a\b.txt", r"C:\a\b.txt", r"C:\a\neu.txt"), r"C:\a\neu.txt");
+    assert_eq!(moved(r"C:\A\b\c.txt", r"C:\a", r"C:\d\a"), r"C:\d\a\b\c.txt");
+    assert_eq!(moved(r"C:\ab\c.txt", r"C:\a", r"C:\d"), r"C:\ab\c.txt");
+}

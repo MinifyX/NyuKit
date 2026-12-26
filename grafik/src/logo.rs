@@ -79,6 +79,8 @@ pub struct LogoPose {
     pub push: i64,
     /// Der ganze Ring ist bunt und so weit gedreht, dann zählt `turn` nicht.
     pub whole: Option<i64>,
+    /// So viel fehlt an seiner Größe, `LOGO_TIME` ist alles. Unter 0 ist es größer.
+    pub less: i64,
 }
 pub fn moving_logo(canvas: &mut Canvas, left: i32, top: i32, size: i32, ink: Color, pose: LogoPose) {
     draw(canvas, left, top, size, ink, &posed(pose));
@@ -97,7 +99,7 @@ fn posed(pose: LogoPose) -> Pose {
         length,
         colors: REST.colors + (length - REST.length) * 256 / (TURN - REST.length),
         // Ganz eingedrückt ist es ein Achtel kleiner.
-        scale: 4096 - pose.push.clamp(-LOGO_TIME, LOGO_TIME * 5 / 4) * 512 / LOGO_TIME,
+        scale: (4096 - pose.push.clamp(-LOGO_TIME, LOGO_TIME * 5 / 4) * 512 / LOGO_TIME) * (LOGO_TIME - pose.less) / LOGO_TIME,
     }
 }
 
@@ -143,7 +145,7 @@ pub(crate) fn beneath(dark: u32, bright: u32) -> u32 {
     dark.saturating_sub(bright) * 255 / (255 - bright.min(254))
 }
 fn draw(canvas: &mut Canvas, left: i32, top: i32, size: i32, ink: Color, pose: &Pose) {
-    if size <= 0 {
+    if size <= 0 || pose.scale <= 0 {
         return;
     }
     let tips = around_ends(pose);

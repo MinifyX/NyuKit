@@ -41,6 +41,16 @@ pub fn inside(folder: &[u16], path: &[u16]) -> bool {
     let folder = folded(folder.strip_suffix(&[SLASH]).unwrap_or(folder));
     folded(path).strip_prefix(folder.as_slice()).is_some_and(|rest| matches!(rest, [] | ['\\', ..]))
 }
+/// Wo `path` liegt, wenn `from` jetzt `to` heißt
+pub fn relocated(path: &[u16], from: &[u16], to: &[u16]) -> Path {
+    if inside(from, path) { [to, path.get(from.len()..).unwrap_or(&[])].concat() } else { path.to_vec() }
+}
+/// `Dokumente › Rechnungen`, vom nächsten bekannten Ordner aus. `homes` sind Pfade mit ihrem Namen.
+pub fn origin(folder: &[u16], homes: &[(Path, String)]) -> String {
+    let Some((home, title)) = homes.iter().filter(|home| inside(&home.0, folder)).max_by_key(|home| home.0.len()) else { return text(folder) };
+    let rest = folder.get(home.len()..).unwrap_or(&[]);
+    rest.split(|&unit| unit == SLASH).filter(|part| !part.is_empty()).fold(title.clone(), |all, part| format!("{all} › {}", text(part)))
+}
 /// Wo die Endung samt Punkt anfängt. Ein Ordner hat keine, und `.name` ist ein Name.
 pub fn ending(name: &[u16], folder: bool) -> usize {
     name.iter().rposition(|&unit| unit == DOT).filter(|&at| at > 0 && !folder).unwrap_or(name.len())
