@@ -1,6 +1,6 @@
 # NyuKit
 
-Der gemeinsame Unterbau der Apps von [NyuOS](https://nyuos.de/): Fenster, Zeichnen, Bilder, Schriften und Windows-Aufrufe in Rust, ohne Laufzeitbibliothek. Damit gebaute Programme laufen unter Windows und unter NyuOS.
+Der gemeinsame Unterbau der Apps von [NyuOS](https://nyuos.de/): Fenster, Zeichnen, Bilder, Schriften und Windows-Aufrufe in Rust, ohne Laufzeitbibliothek. Damit gebaute Programme laufen unter NyuOS und auch unter Windows, solange sie dort nichts benutzen, was es nur in NyuOS gibt: alle Aufrufe, die mit `Nyu` beginnen, und was darauf aufbaut, also `gui::pill`, `gui::toggle`, `gui::bar` und `client::place`.
 
 **[Zur Doku im Wiki](https://github.com/MinifyX/NyuKit/wiki):** einbinden, Fenster, Zeichnen, Bilder und Archive, mit Beispielen.
 
