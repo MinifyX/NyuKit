@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//! Kleine Zeichen aus Strichen mit runden Enden, wie sie im Design stehen: 20 mal 20 groß, Maße in Zehnteln davon.
+use crate::{logo::{around, length, TURN}, mix, Canvas, Color, Path, Rect};
+use alloc::vec::Vec;
+
+type Place = (i32, i32);
+pub enum Stroke {
+    Line(&'static [Place]),
+    /// Anfang, zwei Griffe, Ende
+    Curve([Place; 4]),
+    /// Mitte, Radius, Anfang und Länge in Grad, von oben im Uhrzeigersinn
+    Arc(Place, i32, i32, i32),
+    /// Ausgefüllt
+    Dot(Place, i32),
+}
+pub const EYE: &[Stroke] = &[Stroke::Curve([(20, 100), (50, 50), (70, 50), (100, 50)]), Stroke::Curve([(100, 50), (130, 50), (150, 50), (180, 100)]),
+    Stroke::Curve([(180, 100), (150, 150), (130, 150), (100, 150)]), Stroke::Curve([(100, 150), (70, 150), (50, 150), (20, 100)]), Stroke::Arc((100, 100), 23, 0, 360)];
+pub const FORWARD: &[Stroke] = &[Stroke::Line(&[(80, 55), (125, 100), (80, 145)])];
+pub const BACK: &[Stroke] = &[Stroke::Line(&[(120, 55), (75, 100), (120, 145)])];
+pub const CHECK: &[Stroke] = &[Stroke::Line(&[(48, 104), (84, 140), (152, 64)])];
+pub const MORE: &[Stroke] = &[Stroke::Dot((45, 100), 16), Stroke::Dot((100, 100), 16), Stroke::Dot((155, 100), 16)];
+pub const RESTART: &[Stroke] = &[Stroke::Arc((100, 100), 62, 90, 313), Stroke::Line(&[(164, 29), (164, 63), (130, 63)])];
+pub const POWER: &[Stroke] = &[Stroke::Line(&[(100, 28), (100, 92)]), Stroke::Arc((100, 108), 64, 38, 284)];
+pub const LOCK: &[Stroke] = &[Stroke::Line(&[(58, 88), (142, 88)]), Stroke::Arc((142, 100), 12, 0, 90), Stroke::Line(&[(154, 100), (154, 154)]),
+    Stroke::Arc((142, 154), 12, 90, 90), Stroke::Line(&[(142, 166), (58, 166)]), Stroke::Arc((58, 154), 12, 180, 90), Stroke::Line(&[(46, 154), (46, 100)]),
+    Stroke::Arc((58, 100), 12, 270, 90), Stroke::Line(&[(68, 86), (68, 64)]), Stroke::Arc((100, 64), 32, 270, 180), Stroke::Line(&[(132, 64), (132, 86)])];
+/// Tür mit einem Pfeil hinaus
+pub const SIGN_OUT: &[Stroke] = &[Stroke::Line(&[(80, 34), (50, 34), (42, 42), (42, 158), (50, 166), (80, 166)]), Stroke::Line(&[(84, 100), (164, 100)]),
+    Stroke::Line(&[(134, 70), (164, 100), (134, 130)])];
+/// Eingabezeile und Papierkorb, für ihre Symbole im Dock
+pub const PROMPT: &[Stroke] = &[Stroke::Line(&[(48, 74), (78, 100), (48, 126)]), Stroke::Line(&[(100, 130), (148, 130)])];
+pub const BIN: &[Stroke] = &[Stroke::Line(&[(52, 66), (148, 66)]), Stroke::Line(&[(84, 66), (84, 52), (116, 52), (116, 66)]),
+    Stroke::Line(&[(64, 66), (71, 150), (129, 150), (136, 66)]), Stroke::Line(&[(88, 90), (88, 126)]), Stroke::Line(&[(112, 90), (112, 126)])];
+pub const PLUS: &[Stroke] = &[Stroke::Line(&[(100, 50), (100, 150)]), Stroke::Line(&[(50, 100), (150, 100)])];
+pub const PEN: &[Stroke] = &[Stroke::Line(&[(40, 160), (48, 126), (130, 44), (140, 40), (150, 44), (156, 50), (160, 60), (156, 70), (74, 152), (40, 160)]),
+    Stroke::Line(&[(116, 58), (142, 84)])];
+pub const SUN: &[Stroke] = &[Stroke::Arc((100, 100), 32, 0, 360), Stroke::Line(&[(100, 26), (100, 42)]), Stroke::Line(&[(100, 158), (100, 174)]),
+    Stroke::Line(&[(26, 100), (42, 100)]), Stroke::Line(&[(158, 100), (174, 100)]), Stroke::Line(&[(48, 48), (59, 59)]),
+    Stroke::Line(&[(141, 141), (152, 152)]), Stroke::Line(&[(152, 48), (141, 59)]), Stroke::Line(&[(59, 141), (48, 152)])];
+pub const MOON: &[Stroke] = &[Stroke::Arc((145, 55), 68, 164, 122), Stroke::Arc((99, 101), 68, 106, 238)];
+/// Pfeil auf einen Strich: herunterladen
+pub const LOAD: &[Stroke] = &[Stroke::Line(&[(100, 30), (100, 118)]), Stroke::Line(&[(62, 84), (100, 122), (138, 84)]), Stroke::Line(&[(38, 162), (162, 162)])];
+pub const BELL: &[Stroke] = &[Stroke::Line(&[(50, 135), (50, 90)]), Stroke::Arc((100, 90), 50, 270, 180), Stroke::Line(&[(150, 90), (150, 135), (162, 150), (38, 150), (50, 135)]),
+    Stroke::Line(&[(83, 172), (117, 172)])];
+/// Weltkugel: das Netz oder ein Browser ohne eigenes Zeichen
+pub const GLOBE: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line(&[(28, 100), (172, 100)]), Stroke::Curve([(100, 28), (150, 70), (150, 130), (100, 172)]),
+    Stroke::Curve([(100, 28), (50, 70), (50, 130), (100, 172)])];
+pub const INFO: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line(&[(100, 92), (100, 136)]), Stroke::Dot((100, 65), 9)];
+pub const WARNING: &[Stroke] = &[Stroke::Arc((100, 100), 72, 0, 360), Stroke::Line(&[(100, 62), (100, 106)]), Stroke::Dot((100, 134), 9)];
+
+/// Zwei Regler: Einstellungen
+pub const SLIDERS: &[Stroke] = &[Stroke::Line(&[(35, 60), (105, 60)]), Stroke::Arc((125, 60), 20, 0, 360), Stroke::Line(&[(145, 60), (165, 60)]),
+    Stroke::Line(&[(35, 140), (55, 140)]), Stroke::Arc((75, 140), 20, 0, 360), Stroke::Line(&[(95, 140), (165, 140)])];
+pub const BOLT: &[Stroke] = &[Stroke::Line(&[(110, 28), (48, 112), (92, 112), (90, 172), (152, 88), (108, 88), (110, 28)])];
+/// Etwas in Bewegung: ein Ball, und was er hinter sich lässt
+pub const CALM: &[Stroke] = &[Stroke::Arc((126, 100), 42, 0, 360), Stroke::Line(&[(34, 68), (72, 68)]), Stroke::Line(&[(24, 100), (62, 100)]), Stroke::Line(&[(34, 132), (72, 132)])];
+pub const PILL: &[Stroke] = &[Stroke::Line(&[(66, 62), (134, 62)]), Stroke::Arc((134, 100), 38, 0, 180), Stroke::Line(&[(134, 138), (66, 138)]), Stroke::Arc((66, 100), 38, 180, 180)];
+
+/// Zeichnet es `size` Punkte groß. Die Striche sind bei 20 Punkten 1,6 breit.
+pub fn sign(canvas: &mut Canvas, strokes: &[Stroke], left: i32, top: i32, size: i32, color: Color) {
+    drawn(canvas, strokes, left, top, size, color, 16);
+}
+/// Drei verbundene Rechner, das Zeichen fürs Netz
+pub fn network(canvas: &mut Canvas, left: i32, top: i32, size: i32, color: Color) {
+    let scale = canvas.scale();
+    let (left, top, size) = (scale.to(left), scale.to(top), scale.size(size));
+    // In Zehnteln, das ganze Zeichen ist 180 breit
+    let to = |(x, y): (i32, i32)| (left * 256 + x * size / 180, top * 256 + y * size / 180);
+    let boxes = [(60, 20), (15, 110), (105, 110)].map(|(x, y)| {
+        let mut path = Path::default();
+        path.rounded(Rect::sized(x, y, 60, 50), 10, 10);
+        path.mapped(to)
+    });
+    let mut lines = Path::default();
+    lines.polygon([(83, 70), (97, 70), (97, 86), (142, 86), (142, 110), (128, 110), (128, 100), (52, 100), (52, 110), (38, 110), (38, 86), (83, 86)].map(|(x, y)| to((x * 256, y * 256))));
+    boxes.into_iter().chain([lines]).for_each(|path| canvas.real().path(path, color));
+}
+/// `wide` ist die Breite der Striche, wie die Maße in 200steln der Seite.
+pub fn drawn(canvas: &mut Canvas, strokes: &[Stroke], left: i32, top: i32, size: i32, color: Color, wide: i32) {
+    let scale = canvas.scale();
+    let (left, top, size) = (scale.to(left), scale.to(top), scale.size(size));
+    // In 1/256 echten Punkten, die Ecke liegt bei 0
+    let to = |value: i32| i64::from(value) * i64::from(size) * 256 / 200;
+    let place = |(x, y): Place| (to(x), to(y));
+    let (mut lines, mut dots) = (Vec::new(), Vec::new());
+    for stroke in strokes {
+        let mut points = Vec::new();
+        match *stroke {
+            Stroke::Line(all) => points.extend(all.iter().map(|&at| place(at))),
+            Stroke::Curve(all) => {
+                let [a, b, c, d] = all.map(place);
+                points.extend((0..=12i64).map(|t| {
+                    let s = 12 - t;
+                    let part = |a: i64, b: i64, c: i64, d: i64| (s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d) / 1728;
+                    (part(a.0, b.0, c.0, d.0), part(a.1, b.1, c.1, d.1))
+                }));
+            }
+            Stroke::Arc(middle, radius, from, length) => {
+                let (middle, steps) = (place(middle), (length / 10).max(1));
+                points.extend((0..=steps).map(|i| {
+                    let (x, y) = around(i64::from(from * steps + length * i) * TURN / i64::from(360 * steps), to(radius));
+                    (middle.0 + x, middle.1 + y)
+                }));
+            }
+            Stroke::Dot(middle, radius) => dots.push((place(middle), to(radius))),
+        }
+        lines.extend(points.windows(2).map(|two| (two[0], two[1])));
+    }
+    let half = to(wide / 2).max(150);
+    canvas.real().rows(&Rect::sized(left, top, size, size), |y, first, row| {
+        for (x, pixel) in (first..).zip(row) {
+            let at = (i64::from(x - left) * 256 + 128, i64::from(y - top) * 256 + 128);
+            let line = lines.iter().map(|&line| half - away(at, line)).max().unwrap_or(-256);
+            let dot = dots.iter().map(|&(middle, radius)| radius - length(at.0 - middle.0, at.1 - middle.1)).max().unwrap_or(-256);
+            *pixel = mix(*pixel, color, (128 + line.max(dot)).clamp(0, 255) as u32);
+        }
+    });
+}
+/// Abstand zu einer Strecke
+fn away((x, y): (i64, i64), (a, b): ((i64, i64), (i64, i64))) -> i64 {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let part = ((x - a.0) * dx + (y - a.1) * dy).clamp(0, dx * dx + dy * dy);
+    let whole = (dx * dx + dy * dy).max(1);
+    length(x - a.0 - dx * part / whole, y - a.1 - dy * part / whole)
+}

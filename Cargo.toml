@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = [
+    "nt",
+    "grafik",
+    "ordner",
+    "windows/base",
+    "windows/bridge",
+    "windows/client",
+    "windows/gui",
+    "windows/papierkorb",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/MinifyX/NyuKit"
+
+[profile.dev]
+panic = "abort"
+opt-level = 1
+
+[profile.release]
+panic = "abort"
+overflow-checks = true
